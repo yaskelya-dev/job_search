@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set active_nav = 'profile' %}
+
+{% block title %}Профиль — JobSearch{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="stack-md">
+    <div>
+      <h1>Профиль</h1>
+      <p class="page-subtitle">Данные текущей сессии и аккаунта.</p>
+    </div>
+
+    <dl class="meta-list">
+      <div class="meta-row">
+        <dt class="meta-label">ID</dt>
+        <dd class="meta-value">{{ user.id }}</dd>
+      </div>
+      <div class="meta-row">
+        <dt class="meta-label">Имя пользователя</dt>
+        <dd class="meta-value">{{ user.username }}</dd>
+      </div>
+    </dl>
+
+    <div>
+      <form method="post" action="{{ url_for('web-logout') }}">
+        <button type="submit" class="btn btn-secondary">Выйти из аккаунта</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

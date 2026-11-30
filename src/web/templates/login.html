@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set active_nav = 'login' %}
+
+{% block title %}Вход — JobSearch{% endblock %}
+
+{% block content %}
+<div class="container-narrow" style="margin: 0 auto;">
+  <div class="card">
+    <div class="stack-xs" style="margin-bottom: 16px;">
+      <h1>Вход</h1>
+      <p class="page-subtitle">Введите данные аккаунта для доступа к кабинету.</p>
+    </div>
+
+    {% if registered %}
+      <div class="alert success">Аккаунт создан. Войдите с указанными данными.</div>
+    {% endif %}
+
+    <form class="form" method="post" action="{{ url_for('web-login') }}">
+      <div class="field">
+        <label for="username">Имя пользователя</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          class="input"
+          value="{{ username or '' }}"
+          minlength="3"
+          maxlength="50"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          class="input"
+          minlength="3"
+          maxlength="50"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Войти</button>
+    </form>
+
+    <div class="auth-divider">
+      Ещё нет аккаунта? <a href="{{ url_for('web-register') }}">Создать аккаунт</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

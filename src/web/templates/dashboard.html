@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set active_nav = 'dashboard' %}
+
+{% block title %}Личный кабинет — JobSearch{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Личный кабинет</h1>
+    <p class="page-subtitle">Авторизован: {{ user.username }}</p>
+  </div>
+  <form method="post" action="{{ url_for('web-logout') }}">
+    <button type="submit" class="btn btn-ghost">Выйти</button>
+  </form>
+</div>
+
+<div class="stack-md">
+  <div class="card card-highlight">
+    <div class="card-header" style="margin-bottom: 8px;">
+      <h2>Генератор запроса</h2>
+      <a class="btn btn-primary" href="{{ url_for('web-generator') }}">Открыть генератор</a>
+    </div>
+    <p class="text-sm muted">
+      Выберите промпт и резюме, вставьте текст вакансии и скопируйте готовый блок для модели.
+    </p>
+  </div>
+
+  <div class="grid-2">
+    <div class="tile">
+      <div>
+        <div class="tile-title">Резюме</div>
+        <p class="tile-meta">
+          {% if resumes is defined %}Всего: {{ resumes|length }}{% else %}Управление версиями резюме{% endif %}
+        </p>
+      </div>
+      <div class="btn-group">
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('web-resumes') }}">Список резюме</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('web-resume-create') }}">Новое резюме</a>
+      </div>
+    </div>
+
+    <div class="tile">
+      <div>
+        <div class="tile-title">Промпты</div>
+        <p class="tile-meta">
+          {% if prompts is defined %}Всего: {{ prompts|length }}{% else %}Управление шаблонами инструкций{% endif %}
+        </p>
+      </div>
+      <div class="btn-group">
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('web-prompts') }}">Список промптов</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('web-prompt-create') }}">Новый промпт</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

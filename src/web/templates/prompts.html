@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set active_nav = 'dashboard' %}
+
+{% block title %}Промпты — JobSearch{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 16px;">
+  <div class="card-header" style="margin-bottom: 0;">
+    <div>
+      <h1>Промпты</h1>
+      <p class="page-subtitle">Шаблоны инструкций для оценки соответствия и подготовки отклика.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('web-prompt-create') }}">Новое</a>
+  </div>
+</div>
+
+{% if prompts %}
+  <div class="item-list">
+    {% for prompt in prompts %}
+      <article class="item-card">
+        <div class="item-body">
+          <h2 class="item-title">{{ prompt.title }}</h2>
+          {% if prompt.description %}
+            <p class="item-description">{{ prompt.description }}</p>
+          {% endif %}
+          <pre class="item-pre">{{ prompt.content }}</pre>
+        </div>
+        <div class="item-actions">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('web-prompt-edit', prompt_id=prompt.id) }}">Редактировать</a>
+          <form method="post" action="{{ url_for('web-prompt-delete', prompt_id=prompt.id) }}">
+            <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-title">Промптов пока нет</div>
+      <p class="empty-state-text">Промптов пока нет. Создайте первый шаблон инструкции для генератора.</p>
+      <a class="btn btn-primary" href="{{ url_for('web-prompt-create') }}">Создать промпт</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

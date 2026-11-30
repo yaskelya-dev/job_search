@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set active_nav = 'register' %}
+
+{% block title %}Регистрация — JobSearch{% endblock %}
+
+{% block content %}
+<div class="container-narrow" style="margin: 0 auto;">
+  <div class="card">
+    <div class="stack-xs" style="margin-bottom: 16px;">
+      <h1>Создать аккаунт</h1>
+      <p class="page-subtitle">Зарегистрируйтесь, чтобы сохранять резюме и промпты.</p>
+    </div>
+
+    {% if error %}
+      <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    <form class="form" method="post" action="{{ url_for('web-register') }}">
+      <div class="field">
+        <label for="username">Имя пользователя</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          class="input"
+          value="{{ username or '' }}"
+          minlength="3"
+          maxlength="50"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          class="input"
+          minlength="3"
+          maxlength="50"
+          autocomplete="new-password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Создать аккаунт</button>
+    </form>
+
+    <div class="auth-divider">
+      Уже есть аккаунт? <a href="{{ url_for('web-login') }}">Войти</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

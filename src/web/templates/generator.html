@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% set active_nav = 'generator' %}
+
+{% block title %}Генератор — JobSearch{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="stack-xs" style="margin-bottom: 20px;">
+    <h1>Генератор запроса</h1>
+    <p class="page-subtitle">
+      Выберите промпт и резюме, вставьте текст вакансии и скопируйте собранный запрос.
+    </p>
+  </div>
+
+  {% if not prompts or not resumes %}
+    <div class="alert error">
+      <div class="stack-xs">
+        <span>Для работы генератора нужны хотя бы один промпт и одно резюме.</span>
+        <div class="btn-group" style="margin-top: 6px;">
+          {% if not prompts %}
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('web-prompt-create') }}">Создать промпт</a>
+          {% endif %}
+          {% if not resumes %}
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('web-resume-create') }}">Создать резюме</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="form">
+    <div class="field">
+      <label for="prompt-select">Промпт</label>
+      <select id="prompt-select" class="select">
+        {% for prompt in prompts %}
+          <option value="{{ prompt.id }}">{{ prompt.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="resume-select">Резюме</label>
+      <select id="resume-select" class="select">
+        {% for resume in resumes %}
+          <option value="{{ resume.id }}">{{ resume.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="vacancy-input">Текст вакансии</label>
+      <textarea
+        id="vacancy-input"
+        class="textarea"
+        rows="8"
+        placeholder="Вставьте описание вакансии сюда..."
+      ></textarea>
+    </div>
+
+    <div class="generator-toolbar">
+      <button type="button" id="copy-btn" class="btn btn-primary">Скопировать в буфер обмена</button>
+      <button type="button" id="clear-vacancy-btn" class="btn btn-secondary">Очистить вакансию</button>
+      <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+    </div>
+
+    <div class="field">
+      <label for="combined-preview">Предпросмотр запроса</label>
+      <textarea
+        id="combined-preview"
+        class="textarea textarea-mono"
+        rows="12"
+        readonly
+      ></textarea>
+    </div>
+  </div>
+</div>
+
+<script id="prompts-data" type="application/json">{{ prompts_json | tojson }}</script>
+<script id="resumes-data" type="application/json">{{ resumes_json | tojson }}</script>
+
+<script>
+(function () {
+  const prompts = JSON.parse(document.getElementById('prompts-data').textContent || '[]');
+  const resumes = JSON.parse(document.getElementById('resumes-data').textContent || '[]');
+
+  const promptSelect = document.getElementById('prompt-select');
+  const resumeSelect = document.getElementById('resume-select');
+  const vacancyInput = document.getElementById('vacancy-input');
+  const preview = document.getElementById('combined-preview');
+  const copyBtn = document.getElementById('copy-btn');
+  const clearBtn = document.getElementById('clear-vacancy-btn');
+  const statusEl = document.getElementById('copy-status');
+
+  function findById(list, id) {
+    return list.find((item) => String(item.id) === String(id)) || null;
+  }
+
+  function buildCombinedText() {
+    const prompt = findById(prompts, promptSelect ? promptSelect.value : null);
+    const resume = findById(resumes, resumeSelect ? resumeSelect.value : null);
+    const vacancy = vacancyInput ? vacancyInput.value : '';
+
+    const promptText = prompt && prompt.content ? prompt.content : '';
+    const resumeText = resume && resume.content ? resume.content : '';
+
+    return [
+      '=== ИНСТРУКЦИЯ (ПРОМПТ) ===',
+      promptText,
+      '',
+      '=== МОЁ РЕЗЮМЕ ===',
+      resumeText,
+      '',
+      '=== ТЕКСТ ВАКАНСИИ ===',
+      vacancy
+    ].join('\n');
+  }
+
+  function updatePreview() {
+    if (preview) {
+      preview.value = buildCombinedText();
+    }
+  }
+
+  function setStatus(msg) {
+    if (statusEl) {
+      statusEl.textContent = msg;
+    }
+  }
+
+  async function copyCombinedText() {
+    const text = buildCombinedText();
+    updatePreview();
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus('Скопировано в буфер обмена');
+        return;
+      } catch (e) {
+        // Fallback below
+      }
+    }
+
+    if (preview) {
+      preview.focus();
+      preview.select();
+      try {
+        const ok = document.execCommand('copy');
+        setStatus(ok ? 'Скопировано в буфер обмена' : 'Не удалось скопировать');
+      } catch (e) {
+        setStatus('Не удалось скопировать');
+      }
+    }
+  }
+
+  if (promptSelect) promptSelect.addEventListener('change', updatePreview);
+  if (resumeSelect) resumeSelect.addEventListener('change', updatePreview);
+  if (vacancyInput) vacancyInput.addEventListener('input', updatePreview);
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', copyCombinedText);
+  }
+
+  if (clearBtn && vacancyInput) {
+    clearBtn.addEventListener('click', function () {
+      vacancyInput.value = '';
+      updatePreview();
+      setStatus('Поле вакансии очищено');
+    });
+  }
+
+  updatePreview();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set active_nav = 'index' %}
+
+{% block title %}Главная — JobSearch{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="stack-md">
+    <div class="stack-xs">
+      <h1>Подготовка запросов для анализа вакансий</h1>
+      <p class="page-subtitle">
+        Храните шаблоны промптов и версии резюме в одном месте, чтобы быстро собирать запрос под конкретную вакансию.
+      </p>
+    </div>
+
+    {% if user %}
+      <p class="text-sm muted">Вы вошли как <strong>{{ user.username }}</strong>.</p>
+      <div class="btn-group">
+        <a class="btn btn-primary" href="{{ url_for('web-dashboard') }}">Открыть кабинет</a>
+        <a class="btn btn-secondary" href="{{ url_for('web-profile') }}">Профиль</a>
+        <form method="post" action="{{ url_for('web-logout') }}">
+          <button type="submit" class="btn btn-ghost">Выйти</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="btn-group">
+        <a class="btn btn-primary" href="{{ url_for('web-login') }}">Войти</a>
+        <a class="btn btn-secondary" href="{{ url_for('web-register') }}">Создать аккаунт</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

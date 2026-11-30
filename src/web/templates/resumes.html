@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set active_nav = 'dashboard' %}
+
+{% block title %}Резюме — JobSearch{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 16px;">
+  <div class="card-header" style="margin-bottom: 0;">
+    <div>
+      <h1>Резюме</h1>
+      <p class="page-subtitle">Сохранённые версии резюме для подстановки в запрос.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('web-resume-create') }}">Новое</a>
+  </div>
+</div>
+
+{% if resumes %}
+  <div class="item-list">
+    {% for resume in resumes %}
+      <article class="item-card">
+        <div class="item-body">
+          <h2 class="item-title">{{ resume.title }}</h2>
+          {% if resume.description %}
+            <p class="item-description">{{ resume.description }}</p>
+          {% endif %}
+          <pre class="item-pre">{{ resume.content }}</pre>
+        </div>
+        <div class="item-actions">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('web-resume-edit', resume_id=resume.id) }}">Редактировать</a>
+          <form method="post" action="{{ url_for('web-resume-delete', resume_id=resume.id) }}">
+            <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-title">Резюме пока нет</div>
+      <p class="empty-state-text">Резюме пока нет. Создайте первое — оно понадобится генератору.</p>
+      <a class="btn btn-primary" href="{{ url_for('web-resume-create') }}">Создать резюме</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

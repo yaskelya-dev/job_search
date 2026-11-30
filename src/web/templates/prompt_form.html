@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set active_nav = 'dashboard' %}
+
+{% block title %}{% if prompt_id %}Редактирование промпта{% else %}Новый промпт{% endif %} — JobSearch{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="stack-xs" style="margin-bottom: 20px;">
+    <h1>{% if prompt_id %}Редактирование промпта{% else %}Новый промпт{% endif %}</h1>
+    <p class="page-subtitle">
+      {% if prompt_id %}Измените название, описание или текст инструкции.{% else %}Добавьте шаблон инструкции для работы с вакансией и резюме.{% endif %}
+    </p>
+  </div>
+
+  {% if error %}
+    <div class="alert error">{{ error }}</div>
+  {% endif %}
+
+  <form class="form" method="post" action="{{ form_action }}">
+    <div class="field">
+      <label for="title">Название</label>
+      <input
+        id="title"
+        name="title"
+        type="text"
+        class="input"
+        value="{{ title or '' }}"
+        minlength="1"
+        maxlength="120"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="description">Описание <span class="field-hint">(необязательно)</span></label>
+      <input
+        id="description"
+        name="description"
+        type="text"
+        class="input"
+        value="{{ description or '' }}"
+        maxlength="500"
+      >
+    </div>
+
+    <div class="field">
+      <label for="content">Содержимое промпта</label>
+      <textarea
+        id="content"
+        name="content"
+        class="textarea textarea-mono"
+        rows="12"
+        minlength="1"
+        required
+      >{{ content or '' }}</textarea>
+    </div>
+
+    <div class="form-footer">
+      <a class="btn btn-secondary" href="{{ url_for('web-prompts') }}">Отмена</a>
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
