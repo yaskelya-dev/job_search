@@ -1,0 +1,45 @@
+{% set active_nav = active_nav | default('') %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}JobSearch{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('web-index') }}">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>JobSearch</span>
+      </a>
+      <nav class="nav-list" aria-label="Основная навигация">
+        {% block nav_active %}
+        <a class="nav-link" href="{{ url_for('web-index') }}"{% if active_nav == 'index' %} aria-current="page"{% endif %}>Главная</a>
+        <a class="nav-link" href="{{ url_for('web-generator') }}"{% if active_nav == 'generator' %} aria-current="page"{% endif %}>Генератор</a>
+        <a class="nav-link" href="{{ url_for('web-dashboard') }}"{% if active_nav == 'dashboard' %} aria-current="page"{% endif %}>Управление</a>
+        <a class="nav-link" href="{{ url_for('web-profile') }}"{% if active_nav == 'profile' %} aria-current="page"{% endif %}>Профиль</a>
+        {% endblock %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if error %}
+      <div class="alert error" role="alert">{{ error }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>JobSearch</span>
+      <span>2026</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
