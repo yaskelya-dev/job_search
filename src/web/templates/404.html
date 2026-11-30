@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% set active_nav = '' %}
+
+{% block title %}404 — Страница не найдена — JobSearch{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="error-page">
+    <div class="error-code">404</div>
+    <h1>Страница не найдена</h1>
+    <p class="page-subtitle">Запрошенный адрес не существует или был перемещён.</p>
+    <div style="margin-top: 8px;">
+      <a class="btn btn-primary" href="{{ url_for('web-index') }}">На главную</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
