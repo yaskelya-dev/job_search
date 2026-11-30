@@ -3,6 +3,19 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
 
+class AuthSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+    AUTH_SECRET_KEY: str
+    SALT: str
+    COOKIE_MAX_AGE_SECONDS: int = 60 * 60 * 24 * 7  # 7 дней
+    SESSION_COOKIE_NAME: str = "session_token"
+
+
 class DatabaseSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -42,6 +55,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Job Search"
     DEBUG: bool = False
     DATABASE: DatabaseSettings = DatabaseSettings()
+    AUTH: AuthSettings = AuthSettings()
 
 
 settings = Settings()
